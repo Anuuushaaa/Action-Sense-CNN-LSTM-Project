@@ -112,7 +112,7 @@ streamlit run app.py                # launch web app (model selector included)
 
 ## Limitations & Future Work
 
-- **Closed-set classifier**: the model can only predict one of its 15 trained classes and has no mechanism to recognize actions outside this set - any input video is forced into the closest-matching known class, even if none genuinely apply. A confidence threshold (75%) was added to app.py to flag low-confidence predictions as Uncertain rather than silently asserting a likely-wrong label, but this is a heuristic mitigation, not true open-set recognition. In testing, an out-of-distribution video initially slipped past a 60% threshold with 62.6% confidence, which is why the threshold was raised to 75%. A more rigorous solution (e.g. a dedicated unknown rejection classifier, or proper out-of-distribution detection) is a natural next step.
+- **Closed-set classifier**: the model can only predict one of its 15 trained classes and has no mechanism to recognize actions outside this set - any input video is forced into the closest-matching known class, even if none genuinely apply. A confidence threshold (75%) was added to app.py to flag low-confidence predictions as Uncertain rather than silently asserting a likely-wrong label, but this is a heuristic mitigation, not true open-set recognition. In testing, an out-of-distribution video initially slipped past a 60% threshold with 62.6% confidence, which is why the threshold was raised to 75%. A more rigorous solution (e.g. a dedicated unknown rejection classifier, or proper out-of-distribution detection) is a natural next step.
 - Trained on 15 of UCF101's 101 classes, due to CPU-only training constraints (no GPU support for recent TensorFlow versions on native Windows).
 - Only feature-extraction transfer learning was tested (frozen backbone); fine-tuning (unfreezing some MobileNetV2 layers) was not attempted and is a natural next experiment.
 - Single train/validation split with no k-fold cross-validation or separate held-out test set - results are strong but should be read as indicative rather than a rigorous generalization guarantee.
@@ -121,6 +121,7 @@ streamlit run app.py                # launch web app (model selector included)
 ## Tech Stack
 
 Python, TensorFlow/Keras, OpenCV, NumPy, Pandas, Scikit-learn, Streamlit, Matplotlib
+
 
 
 
