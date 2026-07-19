@@ -3,6 +3,7 @@ app.py
 
 Streamlit web app: user uploads a video, picks which model to use, and
 the app runs it through the chosen CNN-LSTM model to predict the action.
+Includes a confidence threshold to flag likely out-of-distribution videos.
 """
 
 import streamlit as st
@@ -13,7 +14,7 @@ import numpy as np
 from tensorflow.keras.models import load_model
 from src.video_processing import extract_frames
 
-st.set_page_config(page_title="Action Sense", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="Action Sense", page_icon=":movie_camera:", layout="wide")
 
 st.markdown("""
 <style>
@@ -49,14 +50,15 @@ MODEL_OPTIONS = {
 @st.cache_resource
 def get_model(model_path):
     return load_model(model_path)
+
 with st.sidebar:
-    st.markdown("## 🎬 Action Sense")
+    st.markdown("## Action Sense")
     st.markdown(
         "<div class='sidebar-card'>A CNN-LSTM deep learning system that recognizes human actions in video, trained on the UCF101 dataset.</div>",
         unsafe_allow_html=True
     )
 
-    st.markdown("### ⚙️ Model")
+    st.markdown("### Model")
     selected_model_name = st.radio("Choose a model", list(MODEL_OPTIONS.keys()))
     model_config = MODEL_OPTIONS[selected_model_name]
 
@@ -88,12 +90,13 @@ st.write("")
 col1, col2 = st.columns([1, 1], gap="large")
 
 with col1:
-    st.markdown("### 📤 Upload")
+    st.markdown("### Upload")
     uploaded_file = st.file_uploader("Choose a video", type=["avi", "mp4"])
     if uploaded_file is not None:
         st.video(uploaded_file)
+
 with col2:
-    st.markdown("### 🔮 Prediction")
+    st.markdown("### Prediction")
 
     if uploaded_file is not None:
         if not os.path.exists(model_config["model_path"]):
@@ -121,11 +124,24 @@ with col2:
 
             os.remove(temp_video_path)
 
-            st.markdown(f"""
-            <div class="result-card">
-                <div class="prediction-label">🎯 {predicted_class}</div>
-                <div class="confidence-text">Confidence: {confidence:.1%} | Model: {selected_model_name}</div>
-            """, unsafe_allow_html=True)
+            CONFIDENCE_THRESHOLD = 0.75
+
+            if confidence < CONFIDENCE_THRESHOLD:
+                st.markdown(f"""
+                <div class="result-card">
+                    <div class="prediction-label">Uncertain</div>
+                    <div class="confidence-text">
+                        Best guess: {predicted_class} ({confidence:.1%}) | Model: {selected_model_name}<br>
+                        This is below the {CONFIDENCE_THRESHOLD:.0%} confidence threshold. The video may show
+                        an action outside this model's {len(class_names)} trained classes.
+                    </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.markdown(f"""
+                <div class="result-card">
+                    <div class="prediction-label">{predicted_class}</div>
+                    <div class="confidence-text">Confidence: {confidence:.1%} | Model: {selected_model_name}</div>
+                """, unsafe_allow_html=True)
 
             sorted_probs = sorted(zip(class_names, probs), key=lambda x: -x[1])
             for i, (name, p) in enumerate(sorted_probs):
