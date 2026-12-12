@@ -1,7 +1,18 @@
+# Raw dataset
 data/raw/
-data/processed/
 
+# Processed dataset - retain inference class mappings
+data/processed/*
+!data/processed/class_names.npy
+!data/processed/class_names_pretrained.npy
+
+# Python cache
 __pycache__/
 *.pyc
+
+# Virtual environments
 .venv/
+venv/
+
+# Jupyter checkpoints
 .ipynb_checkpoints/
